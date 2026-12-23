@@ -1,0 +1,72 @@
+mathlib 9d581dfff2e41de989072ea63abf3daf69311520
+Ford824.lean sha256 2596da6e5316425fdb64d29f3a61e2078dbc3e37c3d3d7b88704df30a5d6f3cc
+
+$ sh verify-ford824.sh
+Lean (version 4.36.0-rc2, arm64-apple-darwin24.6.0, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)
+Checking Ford824.lean
+def Window.inTable : ℕ → ℕ → Prop :=
+fun N m => ∃ a b, 0 < a ∧ a ≤ N ∧ 0 < b ∧ b ≤ N ∧ m = a * b
+def Window.Appearance.delta : ℝ :=
+1 - (1 + Real.log (Real.log 2)) / Real.log 2
+def Window.Appearance.scale : ℕ → ℝ :=
+fun k => Real.log ↑k ^ (-Window.Appearance.delta) * Real.log (Real.log ↑k) ^ (-3 / 2)
+def Window.FordTable.products : ℕ → Finset ℕ :=
+fun N => Finset.filter (Window.inTable N) (Finset.Ioc 0 (N ^ 2))
+def Window.FordTable.cells : ℕ → ℕ → Finset (ℕ × ℕ) :=
+fun N m => {a ∈ Finset.Ioc 0 N ×ˢ Finset.Ioc 0 N | a.1 * a.2 = m}
+def Window.FordTable.multiplicity : ℕ → ℕ → Finset ℕ :=
+fun N r => {m ∈ Window.FordTable.products N | (Window.FordTable.cells N m).card = r}
+def Window.FordTable.oddValues : ℕ → Finset ℕ :=
+fun N => {m ∈ Window.FordTable.products N | Odd (Window.FordTable.cells N m).card}
+def Window.FordTable.twice : ℕ → Finset ℕ :=
+fun N => {m ∈ Window.FordTable.products N | (Window.FordTable.cells N m).card = 2}
+Window.FordTable.table_upper :
+  ∃ C, 0 < C ∧ ∀ᶠ (N : ℕ) in Filter.atTop, ↑(Window.FordTable.products N).card ≤ C * ↑N ^ 2 * Window.Appearance.scale N
+Window.FordTable.even_lower {r : ℕ} (hr : 0 < r) :
+  ∃ c,
+    0 < c ∧
+      ∀ᶠ (N : ℕ) in Filter.atTop,
+        c * ↑N ^ 2 * Window.Appearance.scale N ≤ ↑(Window.FordTable.multiplicity N (2 * r)).card
+Window.FordTable.even_order {r : ℕ} (hr : 0 < r) :
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ᶠ (N : ℕ) in Filter.atTop,
+          c * ↑N ^ 2 * Window.Appearance.scale N ≤ ↑(Window.FordTable.multiplicity N (2 * r)).card ∧
+            (Window.FordTable.multiplicity N (2 * r)).card ≤ (Window.FordTable.products N).card ∧
+              ↑(Window.FordTable.products N).card ≤ C * ↑N ^ 2 * Window.Appearance.scale N
+Window.FordTable.even_fraction {r : ℕ} (hr : 0 < r) :
+  ∃ ρ,
+    0 < ρ ∧
+      ∀ᶠ (N : ℕ) in Filter.atTop,
+        ρ * ↑(Window.FordTable.products N).card ≤ ↑(Window.FordTable.multiplicity N (2 * r)).card
+Window.FordTable.twice_fraction :
+  ∃ ρ, 0 < ρ ∧ ∀ᶠ (N : ℕ) in Filter.atTop, ρ * ↑(Window.FordTable.products N).card ≤ ↑(Window.FordTable.twice N).card
+Window.FordTable.odd_bound (N : ℕ) : (Window.FordTable.oddValues N).card ≤ N
+Window.FordTable.odd_limit :
+  Filter.Tendsto (fun N => ↑(Window.FordTable.oddValues N).card / ↑(Window.FordTable.products N).card) Filter.atTop
+    (nhds 0)
+Window.FordTable.ford_8_24 :
+  ∃ ρ,
+    0 < ρ ∧
+      ∀ᶠ (x : ℝ) in Filter.atTop,
+        have N := ⌊√x⌋₊;
+        have tableCells := Finset.Ioc 0 N ×ˢ Finset.Ioc 0 N;
+        have values := Finset.image (fun z => z.1 * z.2) tableCells;
+        ρ * ↑values.card ≤ ↑{m ∈ values | {z ∈ tableCells | z.1 * z.2 = m}.card = 2}.card
+'Window.FordTable.table_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordTable.even_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordTable.even_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordTable.even_fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordTable.twice_fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordTable.odd_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordTable.odd_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordTable.ford_8_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+Replaying Ford824
+accepted Ford824 (2974 declarations)
+
+Exit code 0
+
+$ lean -DwarningAsError=true --run Replay.lean Ford824Core
+accepted Ford824Core (147 declarations)
+Exit code 0

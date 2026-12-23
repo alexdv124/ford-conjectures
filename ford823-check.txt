@@ -1,0 +1,67 @@
+mathlib 9d581dfff2e41de989072ea63abf3daf69311520
+Ford823.lean sha256 851f2f5775a9140b3e0cbdc5921a56b0133c11b0083b4a39f6681dda5510a7aa
+
+$ sh verify-ford823.sh
+Lean (version 4.36.0-rc2, arm64-apple-darwin24.6.0, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)
+Checking Ford823.lean
+def Window.FordInterval.hits : ℕ → ℕ → Finset ℕ :=
+fun W n => {d ∈ n.divisors | W < 2 * d ∧ d ≤ W}
+def Window.FordInterval.wide : Window.FordInterval.Offset → ℕ → ℕ → ℕ → Prop :=
+fun w B y s =>
+  ∀ (f : ℕ), f ∣ y → ∀ (c d : ℕ), Window.FordInterval.link w c d → c * f ≤ B * (d * s) → d * s ≤ B * (c * f) → f = s
+Window.FordInterval.isolated_lowerW {B : ℕ} (hB : 0 < B) :
+  ∃ a,
+    0 < a ∧
+      ∀ᶠ (k : ℕ) in Filter.atTop,
+        ∀ (w : Window.FordInterval.Offset),
+          a * Real.log ↑k ^ 2 * Window.Appearance.scale k ≤ Window.FordInterval.massW w B k
+Window.FordInterval.boxUpper :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (N : ℕ) in Filter.atTop,
+        ∀ (Y M : ℕ), N ≤ Y → N ≤ M → ↑(Window.FordInterval.box Y M).card ≤ C * ↑Y * ↑M * Window.Appearance.scale N
+Window.FordInterval.Frame.exact_hits {p q k N s t r M W : ℕ} (h : Window.FordInterval.Frame r k N M W) (hs : 0 < s)
+  (ht : 0 < t) (hk : s * t ≤ k) (hg : Window.FordInterval.Good h.off (Window.FordInterval.budget r) (s, t))
+  (hp : p ∈ Window.FordInterval.stripP r N s) (hq : q ∈ Window.FordInterval.stripQ r N M t) :
+  Window.FordInterval.hits W (Window.FordInterval.make r (s * t) p q) = Window.FordInterval.model W (p * s) r
+Window.FordInterval.model_card {b : ℕ} (W r : ℕ) (hb : 0 < b) : (Window.FordInterval.model W b r).card = r + 1
+Window.FordInterval.Entry.unique {p q k N s t r M W a b u v : ℕ} {H : Window.FordInterval.Frame r k N M W}
+  (e : Window.FordInterval.Entry H a s p q) (e' : Window.FordInterval.Entry H b t u v)
+  (he : Window.FordInterval.make r a p q = Window.FordInterval.make r b u v) : a = b ∧ s = t ∧ p = u ∧ q = v
+Window.FordInterval.lower_mass {k X N r M W : ℕ} (h : Window.FordInterval.Frame r k N M W) (hx : N * M ≤ X) :
+  ↑N * ↑M * Window.FordInterval.massW h.off (Window.FordInterval.budget r) k ≤
+    ↑(Window.FordInterval.countSet X W (r + 1)).card * Window.FordInterval.factor r N ^ 2
+Window.FordInterval.uniform (r : ℕ) :
+  ∃ c,
+    0 < c ∧
+      ∀ᶠ (N : ℕ) in Filter.atTop,
+        ∀ (X W : ℕ),
+          N ^ 2 ≤ X →
+            2 * N ≤ W →
+              W ≤ 3 * N →
+                c * ↑(Window.FordInterval.supportSet X W).card ≤ ↑(Window.FordInterval.countSet X W (r + 1)).card
+Window.FordInterval.ford_8_23 (r : ℕ) (hr : 0 < r) :
+  ∃ c y₀,
+    0 < c ∧
+      2 ≤ y₀ ∧
+        ∀ (x y : ℝ),
+          y₀ ≤ y →
+            y ≤ √x →
+              c * ↑{n ∈ Finset.Ioc 0 ⌊x⌋₊ | ∃ d, d ∣ n ∧ y < ↑d ∧ ↑d ≤ 2 * y}.card ≤
+                ↑{n ∈ Finset.Ioc 0 ⌊x⌋₊ | {d ∈ n.divisors | y < ↑d ∧ ↑d ≤ 2 * y}.card = r}.card
+'Window.FordInterval.isolated_lowerW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordInterval.boxUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordInterval.Frame.exact_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordInterval.model_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordInterval.Entry.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordInterval.lower_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordInterval.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.FordInterval.ford_8_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+Replaying Ford823
+accepted Ford823 (3216 declarations)
+
+Exit code 0
+
+$ lean -DwarningAsError=true --run Replay.lean Ford823Core
+accepted Ford823Core (246 declarations)
+Exit code 0
